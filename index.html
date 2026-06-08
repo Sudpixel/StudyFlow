@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>StudyFlow – منصة الدراسة والالتزام الذكية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        :root {
+            --bg: #f9fafb;
+            --surface: #ffffff;
+            --text: #111827;
+            --text-light: #4b5563;
+            --primary: #5E4B43; 
+            --primary-dark: #3d312b;
+            --border: #e2e8f0;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+        }
+
+        body.dark {
+            --bg: #1A1A1A;
+            --surface: #242424;
+            --text: #f1f5f9;
+            --text-light: #a3a3a3;
+            --primary: #5E4B43; 
+            --border: #333333;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.5;
+            padding-bottom: 40px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: var(--surface);
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+        .logo-area { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.4rem; }
+        .logo-area i { color: var(--primary); font-size: 1.8rem; }
+        .search-bar { flex: 1; max-width: 300px; position: relative; }
+        .search-bar input { width: 100%; padding: 0.5rem 2rem 0.5rem 1rem; border-radius: 2rem; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; }
+        .search-bar i { position: absolute; right: 15px; top: 12px; color: var(--text-light); }
+        .nav-buttons { display: flex; gap: 0.8rem; align-items: center; }
+        .icon-btn { background: transparent; border: none; font-size: 1.2rem; color: var(--text); cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: 0.2s; }
+        .icon-btn:hover { background: var(--primary); color: white; }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #1A1A1A 0%, var(--primary) 100%);
+            border-radius: 2rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+        }
+        .hero-text h1 { font-size: 1.8rem; }
+        .quote { font-style: italic; margin-top: 0.5rem; opacity: 0.9; font-size: 0.95rem; }
+        .today-stats { background: rgba(255,255,255,0.1); backdrop-filter: blur(5px); padding: 0.8rem 1.2rem; border-radius: 1.5rem; text-align: right; min-width: 220px; }
+
+        /* Grid layouts */
+        .dashboard-grid, .subjects-grid, .stats-grid, .exams-grid, .goals-grid, .prayer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s;
+            position: relative;
+        }
+        .card:hover { transform: translateY(-2px); }
+        .card h3 { font-size: 1rem; color: var(--text-light); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card .value { font-size: 2rem; font-weight: 800; color: var(--text); }
+        
+        .progress-bar { background: var(--border); border-radius: 1rem; height: 8px; margin-top: 0.5rem; overflow: hidden; }
+        .progress-fill { background: var(--primary); width: 0%; height: 100%; transition: width 0.5s ease; }
+
+        /* Inputs & Buttons */
+        input[type="text"], input[type="date"], input[type="number"], input[type="time"], select, textarea {
+            padding: 0.6rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            outline: none;
+        }
+        .btn-sm, button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover, .btn-sm:hover { opacity: 0.9; background: var(--primary-dark); }
+        .btn-danger { background: #ef4444 !important; }
+        .btn-success { background: #10b981 !important; }
+
+        /* Timetable */
+        .timetable { overflow-x: auto; margin: 1.5rem 0; }
+        .timetable table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 1rem; overflow: hidden; }
+        .timetable th, .timetable td { border: 1px solid var(--border); padding: 0.8rem; text-align: center; }
+        .timetable th { background: rgba(0,0,0,0.05); }
+        body.dark .timetable th { background: rgba(255,255,255,0.05); }
+        .attended { color: #10b981; cursor: pointer; font-weight: bold; }
+        .missed { color: #ef4444; cursor: pointer; font-weight: bold; }
+
+        /* Item Lists */
+        .task-item, .note-item, .file-item, .exam-item, .goal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            margin: 0.5rem 0;
+            padding: 0.8rem 1.2rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+        .task-priority-high { border-right: 6px solid #ef4444; }
+        .task-priority-normal { border-right: 6px solid #3b82f6; }
+        .completed-task { text-decoration: line-through; opacity: 0.5; }
+
+        /* Flashcard */
+        .flashcard-box { perspective: 1000px; max-width: 450px; margin: 1rem auto; }
+        .flashcard-inner { width: 100%; height: 150px; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; cursor: pointer; position: relative; }
+        .flashcard-inner.flipped { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 1.5rem; padding: 1rem; box-shadow: var(--card-shadow); border: 1px solid var(--border); font-size: 1.1rem; font-weight: bold; }
+        .flashcard-front { background: var(--surface); color: var(--text); }
+        .flashcard-back { background: var(--primary); color: white; transform: rotateY(180deg); }
+
+        /* Timer */
+        .timer-box { text-align: center; padding: 2rem; }
+        .timer-display { font-size: 3.5rem; font-family: monospace; letter-spacing: 3px; margin: 10px 0; color: var(--primary); font-weight: 700; }
+
+        /* Prayer styles */
+        .prayer-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; }
+        .prayer-status-btn { width: 100%; margin-top: 10px; border-radius: 0.8rem; }
+
+        section { margin-bottom: 3.5rem; scroll-margin-top: 80px; }
+        h2 { font-size: 1.5rem; margin-bottom: 1.2rem; border-right: 5px solid var(--primary); padding-right: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+        footer { text-align: center; padding: 2rem 0; border-top: 1px solid var(--border); margin-top: 3rem; color: var(--text-light); }
+        
+        .crud-actions { display: flex; gap: 5px; margin-top: 8px; justify-content: flex-end; }
+        .form-inline { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .form-inline * { flex: 1; min-width: 150px; }
+        .form-inline button { flex: 0 0 auto; min-width: auto; }
+    </style>
+</head>
+<body class="dark">
+<div class="container">
+    
+    <div class="top-bar">
+        <div class="logo-area"><i class="fas fa-brain"></i><span>StudyFlow</span></div>
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="globalSearch" placeholder="بحث فوري في البيانات...">
+        </div>
+        <div class="nav-buttons">
+            <button id="whatsappReportBtn" class="btn-sm btn-success" title="تقرير الواتساب الأسبوعي"><i class="fab fa-whatsapp"></i> تقرير الأسبوع</button>
+            <button id="darkModeToggle" class="icon-btn" title="تغيير المظهر"><i class="fas fa-sun"></i></button>
+            <button id="notifyBtn" class="icon-btn" title="الإشعارات"><i class="fas fa-bell"></i></button>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>مرحباً، <span id="displayUserName">مازن حسن</span> ✨</h1>
+            <div id="datetime" style="font-weight: 500; margin-top: 5px; opacity: 0.8;"></div>
+            <div class="quote" id="quote">"العلم نُور يضيء دروب المستقبل وطريق النجاح"</div>
+        </div>
+        <div class="today-stats">
+            <div>📌 المهام المتبقية: <span id="todayTasksRemaining">0</span></div>
+            <div style="margin-top: 5px;">📚 الامتحان القادم بعد: <span id="nextLecture">محتسب تلقائياً</span></div>
+        </div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-chart-pie"></i> لوحة التحكم الإحصائية</h2>
+        <div class="dashboard-grid">
+            <div class="card"><h3><i class="fas fa-book"></i> المواد المسجلة</h3><div class="value" id="totalSubjects">0</div></div>
+            <div class="card"><h3><i class="fas fa-tasks"></i> مهام متبقية</h3><div class="value" id="pendingTasks">0</div></div>
+            <div class="card"><h3><i class="fas fa-clock"></i> جلسات بومودورو الناجحة</h3><div class="value" id="sessionsCount">0</div></div>
+            <div class="card"><h3><i class="fas fa-chart-line"></i> نسبة الإنجاز العام</h3><div class="value" id="completionPercent">0%</div><div class="progress-bar"><div class="progress-fill" id="completionBarFill"></div></div></div>
+        </div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-mosque"></i> المتابعة الإيمانية (الصلوات وورد القرآن)</h2>
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <h3><i class="fas fa-quran"></i> متابعة ورد القرآن الكريم اليومي</h3>
+            <div class="form-inline" style="margin-top: 10px;">
+                <input type="text" id="quranFrom" placeholder="من سورة / جزء...">
+                <input type="text" id="quranTo" placeholder="إلى سورة / جزء...">
+                <input type="number" id="quranProgress" placeholder="نسبة الإنجاز %" min="0" max="100">
+                <button id="saveQuranBtn"><i class="fas fa-save"></i> حفظ الورد</button>
+            </div>
+            <div id="quranDisplayStatus" style="font-weight: bold; margin-top: 5px; color: var(--primary);"></div>
+        </div>
+
+        <h3><i class="fas fa-star-and-crescent"></i> تتبع الصلوات اليومية</h3>
+        <div class="prayer-grid" id="prayersContainer"></div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-graduation-cap"></i> إدارة المواد الدراسية الحالية</h2>
+        <div class="form-inline">
+            <input type="text" id="subName" placeholder="اسم المادة الدراسي...">
+            <input type="text" id="subDoctor" placeholder="اسم المحاضر...">
+            <input type="number" id="subLectures" placeholder="عدد المحاضرات...">
+            <input type="number" id="subProgress" placeholder="نسبة الاستيعاب %" min="0" max="100">
+            <button id="addSubjectBtn"><i class="fas fa-plus"></i> إضافة مادة</button>
+        </div>
+        <div class="subjects-grid" id="subjectsContainer"></div>
+    </section>
+
+    <section class="timetable">
+        <h2><i class="fas fa-calendar-alt"></i> تخصيص وتعديل الجدول الأسبوعي للمحاضرات</h2>
+        <div class="form-inline">
+            <select id="ttDay">
+                <option value="الأحد">الأحد</option>
+                <option value="الإثنين">الإثنين</option>
+                <option value="الثلاثاء">الثلاثاء</option>
+                <option value="الأربعاء">الأربعاء</option>
+                <option value="الخميس">الخميس</option>
+                <option value="الجمعة">الجمعة</option>
+                <option value="السبت">السبت</option>
+            </select>
+            <input type="text" id="ttSubject" placeholder="المادة...">
+            <input type="text" id="ttRoom" placeholder="القاعة / المدرج...">
+            <button id="addTimetableBtn" class="btn-success"><i class="fas fa-plus"></i> إضافة للجدول</button>
+        </div>
+        <table id="weeklyTimetable">
+            <thead>
+                <tr>
+                    <th>اليوم</th>
+                    <th>المادة</th>
+                    <th>القاعة</th>
+                    <th>حالة الحضور</th>
+                    <th>التحكم</th>
+                </tr>
+            </thead>
+            <tbody id="timetableBody"></tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-check-square"></i> مدير المهام والأولويات الدراسية</h2>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom:1rem;">
+            <input type="text" id="taskText" placeholder="أدخل مهمة دراسية جديدة..." style="flex:1;">
+            <select id="taskPriority">
+                <option value="عادي">Priority: عادي</option>
+                <option value="مرتفع">Priority: مرتفع ⚠️</option>
+            </select>
+            <input type="date" id="taskDue">
+            <button id="addTaskBtn"><i class="fas fa-plus"></i> إضافة</button>
+        </div>
+        <div id="tasksList"></div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-sticky-note"></i> صندوق الملاحظات السريعة</h2>
+        <div style="display:flex; flex-direction: column; gap:0.5rem; margin-bottom:1rem; max-width: 500px;">
+            <input type="text" id="noteTitle" placeholder="عنوان الملاحظة...">
+            <textarea id="noteContent" rows="2" placeholder="محتوى وفكرة الملاحظة..."></textarea>
+            <button id="addNoteBtn" style="align-self: flex-start;"><i class="fas fa-save"></i> حفظ الملاحظة</button>
+        </div>
+        <div id="notesContainer" class="dashboard-grid"></div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-folder-open"></i> مستودع الملفات والروابط المهمة</h2>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <input type="text" id="fileName" placeholder="اسم الملف/الرابط..." style="flex: 1;">
+            <input type="text" id="fileLink" placeholder="رابط URL للتحميل أو العرض..." style="flex: 1;">
+            <button id="addFileBtn"><i class="fas fa-link"></i> ربط</button>
+        </div>
+        <div id="filesList"></div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-bolt"></i> نظام المراجعة النشطة (Flashcards)</h2>
+        <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem;">اضغط على البطاقة لقلبها ورؤية الإجابة الصحيحة:</p>
+        <div class="flashcard-box">
+            <div class="flashcard-inner" id="flashcard">
+                <div class="flashcard-front" id="cardQuestion">س: ما هي بنية البيانات المناسبة للبحث السريع وحساب التعقيد الثابت؟</div>
+                <div class="flashcard-back" id="cardAnswer">ج: جداول الهاش (Hash Tables) بمتوسط تعقيد O(1).</div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 1rem;">
+            <button id="flipCardBtn"><i class="fas fa-redo"></i> اقلب البطاقة</button>
+            <button id="nextCardBtn" style="background:#4b5563;"><i class="fas fa-arrow-left"></i> البطاقة التالية</button>
+        </div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-hourglass-half"></i> مؤقت الطماطم المطور (Pomodoro Counter)</h2>
+        <div class="card timer-box">
+            <div class="timer-display" id="pomodoroTimer">25:00</div>
+            <div style="margin-bottom: 10px;">
+                <button id="pomoStart"><i class="fas fa-play"></i> بدء التركيز</button> 
+                <button id="pomoPause" style="background: #94a3b8;"><i class="fas fa-pause"></i> مؤقت</button> 
+                <button id="pomoReset" style="background: #ef4444;"><i class="fas fa-undo"></i> إعادة ضبط</button>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-chart-line"></i> مخطط تحليل معدل الدراسة الأسبوعي</h2>
+        <div class="card">
+            <canvas id="studyChart" width="400" height="180" style="max-width:100%;"></canvas>
+        </div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-exclamation-circle"></i> جدول الاختبارات والعد التنازلي للأيام</h2>
+        <div class="form-inline">
+            <input type="text" id="examSubject" placeholder="اسم المادة...">
+            <input type="time" id="examTime">
+            <input type="date" id="examDate">
+            <input type="text" id="examRoom" placeholder="المكان / القاعة...">
+            <button id="addExamBtn"><i class="fas fa-plus"></i> إضافة امتحان</button>
+        </div>
+        <div id="examsList"></div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-bullseye"></i> لوحة تتبع أهدافي الحالية</h2>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <input type="text" id="goalText" placeholder="أضف هدفاً دراسياً جديداً..." style="flex: 1;">
+            <button id="addGoalBtn"><i class="fas fa-bullseye"></i> تعيين الهدف</button>
+        </div>
+        <div id="goalsList"></div>
+    </section>
+
+    <section>
+        <h2><i class="fas fa-sliders-h"></i> إعدادات وتخصيص المنصة</h2>
+        <div class="card" style="display: flex; flex-wrap: wrap; gap:1.5rem; justify-content: space-between; align-items: center;">
+            <div>
+                <label style="font-weight: bold; margin-left: 0.5rem;">اسم الطالب بالكامل:</label>
+                <input type="text" id="userName" value="مازن حسن">
+                <button id="saveNameBtn" style="padding: 0.4rem 1rem; margin-right: 5px;">تحديث</button>
+            </div>
+            <div>
+                <button id="exportDataBtn" style="background: #10b981;"><i class="fas fa-download"></i> تصدير البيانات (Console)</button> 
+                <button id="resetAllBtn" style="background: #ef4444;"><i class="fas fa-trash-alt"></i> مصنع / مسح شامل</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>StudyFlow v2.0 | مخصص بالكامل ومزود بنظام تتبع ديني وجدولة متقدمة © 2026</p>
+    </footer>
+</div>
+
+<script>
+    // ---------------------- إدارة مخزن البيانات المحلي (LocalStorage) -------------------------
+    let tasks = JSON.parse(localStorage.getItem('sf_tasks')) || [];
+    let notes = JSON.parse(localStorage.getItem('sf_notes')) || [];
+    let files = JSON.parse(localStorage.getItem('sf_files')) || [];
+    let goals = JSON.parse(localStorage.getItem('sf_goals')) || [];
+    let exams = JSON.parse(localStorage.getItem('sf_exams')) || [];
+    let timetable = JSON.parse(localStorage.getItem('sf_timetable')) || [];
+    let studySessions = parseInt(localStorage.getItem('pomo_sessions') || 0);
+    
+    let subjects = JSON.parse(localStorage.getItem('sf_subjects')) || [
+        {name: "تراكيب البيانات والخوارزميات", doctor: "د. خالد منصور", lectures: 14, progress: 65},
+        {name: "هندسة البرمجيات والنظم الذكية", doctor: "د. سارة الهاشمي", lectures: 10, progress: 80}
+    ];
+
+    let prayers = JSON.parse(localStorage.getItem('sf_prayers')) || {
+        "الفجر": false, "الظهر": false, "العصر": false, "المغرب": false, "العشاء": false, "الضحى": false, "قيام الليل": false
+    };
+
+    let quranRecord = JSON.parse(localStorage.getItem('sf_quran')) || { from: "لا يوجد", to: "لا يوجد", progress: 0 };
+
+    let editingSubjectIndex = null;
+
+    function persistAll() {
+        localStorage.setItem('sf_tasks', JSON.stringify(tasks));
+        localStorage.setItem('sf_notes', JSON.stringify(notes));
+        localStorage.setItem('sf_files', JSON.stringify(files));
+        localStorage.setItem('sf_goals', JSON.stringify(goals));
+        localStorage.setItem('sf_exams', JSON.stringify(exams));
+        localStorage.setItem('sf_timetable', JSON.stringify(timetable));
+        localStorage.setItem('sf_subjects', JSON.stringify(subjects));
+        localStorage.setItem('sf_prayers', JSON.stringify(prayers));
+        localStorage.setItem('sf_quran', JSON.stringify(quranRecord));
+        localStorage.setItem('pomo_sessions', studySessions);
+    }
+
+    // ---------------------- التحديث الشامل للواجهات البرمجية -------------------------
+    function refreshDashboard() {
+        const activeTasks = tasks.filter(t => !t.completed).length;
+        document.getElementById('pendingTasks').innerText = activeTasks;
+        document.getElementById('totalSubjects').innerText = subjects.length;
+        document.getElementById('todayTasksRemaining').innerText = activeTasks;
+        document.getElementById('sessionsCount').innerText = studySessions;
+        
+        const percent = tasks.length ? Math.round((tasks.filter(t => t.completed).length / tasks.length) * 100) : 0;
+        document.getElementById('completionPercent').innerText = percent + "%";
+        document.getElementById('completionBarFill').style.width = percent + "%";
+
+        if(exams.length > 0) {
+            let nextExam = null;
+            let now = new Date();
+            for(let ex of exams) {
+                let diff = new Date(ex.date) - now;
+                if(diff > 0 && (!nextExam || new Date(ex.date) < new Date(nextExam.date))) {
+                    nextExam = ex;
+                }
+            }
+            if(nextExam) {
+                let diffDays = Math.ceil((new Date(nextExam.date) - now) / (1000*60*60*24));
+                document.getElementById('nextLecture').innerText = `${nextExam.subject} (${diffDays} يوم)`;
+            } else {
+                document.getElementById('nextLecture').innerText = "لا توجد امتحانات قادمة";
+            }
+        } else {
+            document.getElementById('nextLecture').innerText = "لا توجد امتحانات قادمة";
+        }
+    }
+
+    // ---------------------- رندرة وعرض إضافات المتابعة الإيمانية -------------------------
+    function renderPrayers() {
+        let container = document.getElementById('prayersContainer');
+        container.innerHTML = Object.keys(prayers).map(key => {
+            return `<div class="card prayer-card">
+                        <div style="font-weight:bold; font-size:1.1rem; color:var(--primary);"><i class="fas fa-heart"></i> ${key}</div>
+                        <button onclick="togglePrayer('${key}')" class="prayer-status-btn btn-sm ${prayers[key] ? 'btn-success' : 'btn-danger'}">
+                            ${prayers[key] ? '<i class="fas fa-check"></i> تم أداؤها' : '<i class="fas fa-times"></i> لم تُصلى بعد'}
+                        </button>
+                    </div>`;
+        }).join('');
+    }
+
+    window.togglePrayer = (key) => {
+        prayers[key] = !prayers[key];
+        persistAll();
+        renderPrayers();
+    };
+
+    function renderQuran() {
+        document.getElementById('quranDisplayStatus').innerText = `الورد الحالي: من [ ${quranRecord.from} ] إلى [ ${quranRecord.to} ] — نسبة إنجاز القراءة: ${quranRecord.progress}%`;
+    }
+
+    document.getElementById('saveQuranBtn').onclick = () => {
+        let from = document.getElementById('quranFrom').value.trim() || "غير محدد";
+        let to = document.getElementById('quranTo').value.trim() || "غير محدد";
+        let progress = document.getElementById('quranProgress').value || 0;
+        quranRecord = { from, to, progress };
+        persistAll();
+        renderQuran();
+        document.getElementById('quranFrom').value = '';
+        document.getElementById('quranTo').value = '';
+        document.getElementById('quranProgress').value = '';
+    };
+
+    // ---------------------- رندرة وإدارة المواد الدراسية (CRUD) -------------------------
+    function renderSubjects() {
+        let grid = document.getElementById('subjectsContainer');
+        grid.innerHTML = subjects.map((s, i) => `
+            <div class="card">
+                <div style="font-size: 1.1rem; font-weight: bold; color:var(--primary); margin-bottom:5px;">${s.name}</div>
+                <div style="font-size:0.9rem; color:var(--text-light)">المحاضر: ${s.doctor}</div>
+                <div style="font-size:0.9rem; color:var(--text-light)">إجمالي المحاضرات: ${s.lectures}</div>
+                <div style="margin-top:8px; font-size:0.85rem; display:flex; justify-content:space-between;"><span>استيعاب المنهج:</span><b>${s.progress}%</b></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${s.progress}%"></div></div>
+                <div class="crud-actions">
+                    <button onclick="setupEditSubject(${i})" style="background:#3b82f6; padding:2px 8px; font-size:0.8rem;"><i class="fas fa-edit"></i> تعديل</button>
+                    <button onclick="deleteSubject(${i})" class="btn-danger" style="padding:2px 8px; font-size:0.8rem;"><i class="fas fa-trash"></i> حذف</button>
+                </div>
+            </div>
+        `).join('');
+        refreshDashboard();
+    }
+
+    document.getElementById('addSubjectBtn').onclick = () => {
+        let name = document.getElementById('subName').value.trim();
+        let doctor = document.getElementById('subDoctor').value.trim() || "غير معروف";
+        let lectures = parseInt(document.getElementById('subLectures').value) || 0;
+        let progress = parseInt(document.getElementById('subProgress').value) || 0;
+
+        if(!name) return alert("الرجاء إدخال اسم المادة!");
+
+        if(editingSubjectIndex !== null) {
+            subjects[editingSubjectIndex] = { name, doctor, lectures, progress };
+            editingSubjectIndex = null;
+            document.getElementById('addSubjectBtn').innerHTML = `<i class="fas fa-plus"></i> إضافة مادة`;
+        } else {
+            subjects.push({ name, doctor, lectures, progress });
+        }
+
+        persistAll(); renderSubjects();
+        clearSubjectForm();
+    };
+
+    window.setupEditSubject = (i) => {
+        editingSubjectIndex = i;
+        let s = subjects[i];
+        document.getElementById('subName').value = s.name;
+        document.getElementById('subDoctor').value = s.doctor;
+        document.getElementById('subLectures').value = s.lectures;
+        document.getElementById('subProgress').value = s.progress;
+        document.getElementById('addSubjectBtn').innerHTML = `<i class="fas fa-save"></i> حفظ التعديل`;
+        document.getElementById('subName').focus();
+    };
+
+    window.deleteSubject = (i) => {
+        if(confirm("هل تريد بالتأكيد حذف هذه المادة؟")) {
+            subjects.splice(i, 1);
+            persistAll(); renderSubjects();
+        }
+    };
+
+    function clearSubjectForm() {
+        document.getElementById('subName').value = '';
+        document.getElementById('subDoctor').value = '';
+        document.getElementById('subLectures').value = '';
+        document.getElementById('subProgress').value = '';
+    }
+
+    // ---------------------- رندرة وتعديل وحجم الجدول الأسبوعي -------------------------
+    function renderTimetable() {
+        let tbody = document.getElementById('timetableBody');
+        tbody.innerHTML = timetable.map((row, i) => `
+            <tr>
+                <td><b>${row.day}</b></td>
+                <td>${row.subject}</td>
+                <td><span style="background: rgba(0,0,0,0.2); padding:2px 8px; border-radius:5px;">${row.room}</span></td>
+                <td class="${row.attended ? 'attended' : 'missed'}" onclick="toggleAttendance(${i})">
+                    ${row.attended ? '<i class="fas fa-check-circle"></i> تم الحضور' : '<i class="fas fa-times-circle"></i> غياب'}
+                </td>
+                <td>
+                    <button onclick="deleteTimetableRow(${i})" class="btn-danger" style="padding:2px 8px; font-size:0.8rem;"><i class="fas fa-trash"></i></button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('addTimetableBtn').onclick = () => {
+        let day = document.getElementById('ttDay').value;
+        let subject = document.getElementById('ttSubject').value.trim();
+        let room = document.getElementById('ttRoom').value.trim() || "أونلاين / غير محدد";
+
+        if(!subject) return alert("الرجاء إدخال اسم المادة في الجدول!");
+
+        timetable.push({ day, subject, room, attended: true });
+        persistAll(); renderTimetable();
+        document.getElementById('ttSubject').value = '';
+        document.getElementById('ttRoom').value = '';
+    };
+
+    window.toggleAttendance = (i) => {
+        timetable[i].attended = !timetable[i].attended;
+        persistAll(); renderTimetable();
+    };
+
+    window.deleteTimetableRow = (i) => {
+        timetable.splice(i, 1);
+        persistAll(); renderTimetable();
+    };
+
+    // ---------------------- محرك إرسال تقارير الواتساب الأسبوعية -------------------------
+    document.getElementById('whatsappReportBtn').onclick = () => {
+        let name = localStorage.getItem('sf_username') || "مازن حسن";
+        
+        // تجميع بيانات الصلاة والقرآن
+        let prayersDone = Object.keys(prayers).filter(k => prayers[k]).join(' - ') || "لم يتم تحديد صلوات مكتملة";
+        let prayersMissed = Object.keys(prayers).filter(k => !prayers[k]).join(' - ') || "لا يوجد (تمت تأدية كل النوافل والفرائض)";
+        
+        // تجميع إحصائيات الدراسة
+        let doneTasks = tasks.filter(t => t.completed).length;
+        let remainingTasks = tasks.filter(t => !t.completed).length;
+        let totalClasses = timetable.length;
+        let attendedClasses = timetable.filter(c => c.attended).length;
+
+        // صياغة نص الرسالة
+        let reportMessage = `*📊 تقرير الإنجاز والمتابعة الأسبوعي لمنصة StudyFlow 📊*\n\n`;
+        reportMessage += `*👤 الطالب:* ${name}\n`;
+        reportMessage += `*📅 التاريخ:* ${new Date().toLocaleDateString('ar-SA')}\n\n`;
+        reportMessage += `*📌 أولاً: المتابعة الإيمانية 🕌*\n`;
+        reportMessage += `✅ *الصلوات المنجزة:* ${prayersDone}\n`;
+        reportMessage += `❌ *المتبقي أو الفائت:* ${prayersMissed}\n`;
+        reportMessage += `📖 *ورد القرآن الكريم:* من [ ${quranRecord.from} ] إلى [ ${quranRecord.to} ] بنسبة إنجاز ${quranRecord.progress}%\n\n`;
+        reportMessage += `*📚 ثانياً: الأداء الأكاديمي والدراسة ⚡*\n`;
+        reportMessage += `✅ *المهام المكتملة:* ${doneTasks} مهام\n`;
+        reportMessage += `⏳ *المهام المتبقية:* ${remainingTasks} مهام قائمة\n`;
+        reportMessage += `⏱️ *جلسات البومودورو الناجحة (التركيز الحاد):* ${studySessions} جلسة\n`;
+        reportMessage += `🏫 *حضور المحاضرات الأسبوعي:* تم حضور (${attendedClasses}) من أصل (${totalClasses}) محاضرات مجدولة.\n\n`;
+        reportMessage += `_تم توليد هذا التقرير تلقائياً عبر منصتك الذكية الرائدة._`;
+
+        // تشفير الرابط لفتحه بالواتساب
+        let encodedMessage = encodeURIComponent(reportMessage);
+        window.open(`https://api.whatsapp.com/send?text=${encodedMessage}`, '_blank');
+    };
+
+    // ---------------------- رندرة المهام وعرضها -------------------------
+    function renderTasks(filteredTasks = null) {
+        let currentList = filteredTasks || tasks;
+        let html = '';
+        currentList.forEach((t, idx) => {
+            let originalIdx = tasks.indexOf(t);
+            html += `<div class="task-item ${t.completed ? 'completed-task' : ''} task-priority-${t.priority === 'مرتفع' ? 'high' : 'normal'}">
+                        <div>
+                            <span style="font-weight: 500;">${t.text}</span> 
+                            <br><small style="color:var(--text-light)">الأولوية: ${t.priority} | الموعد: ${t.due || 'مفتوح'}</small>
+                        </div>
+                        <div style="display:flex; gap: 5px;">
+                            <button onclick="toggleTask(${originalIdx})" class="btn-success" style="padding: 0.3rem 0.6rem;">✔️</button> 
+                            <button onclick="deleteTask(${originalIdx})" class="btn-danger" style="padding: 0.3rem 0.6rem;">🗑️</button>
+                        </div>
+                    </div>`;
+        });
+        document.getElementById('tasksList').innerHTML = html || "<p style='color:var(--text-light); text-align:center;'>لا توجد مهام حالية.</p>";
+        refreshDashboard();
+    }
+    window.toggleTask = (i) => { tasks[i].completed = !tasks[i].completed; persistAll(); renderTasks(); };
+    window.deleteTask = (i) => { tasks.splice(i,1); persistAll(); renderTasks(); };
+    
+    document.getElementById('addTaskBtn').onclick = () => {
+        let text = document.getElementById('taskText').value.trim();
+        if(!text) return;
+        let priority = document.getElementById('taskPriority').value;
+        let due = document.getElementById('taskDue').value;
+        tasks.push({text, priority, due, completed: false});
+        persistAll(); renderTasks();
+        document.getElementById('taskText').value = '';
+    };
+
+    // ---------------------- رندرة الملاحظات -------------------------
+    function renderNotes(filteredNotes = null) {
+        let currentList = filteredNotes || notes;
+        let notesDiv = document.getElementById('notesContainer');
+        notesDiv.innerHTML = currentList.map((n) => {
+            let originalIdx = notes.indexOf(n);
+            return `<div class="card note-item" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+                        <div style="width: 100%;">
+                            <h4 style="color:var(--primary); font-weight:800; margin-bottom:5px;">📌 ${n.title}</h4>
+                            <p style="font-size:0.95rem; white-space: pre-wrap;">${n.content}</p>
+                        </div>
+                        <button onclick="deleteNote(${originalIdx})" class="btn-danger" style="padding:0.2rem 0.6rem; font-size:0.85rem; align-self:flex-end;">حذف الملاحظة</button>
+                    </div>`;
+        }).join('');
+        if(currentList.length === 0) notesDiv.innerHTML = "<p style='color:var(--text-light);'>لا توجد ملاحظات متوفرة.</p>";
+    }
+    window.deleteNote = (i) => { notes.splice(i,1); persistAll(); renderNotes(); };
+    
+    document.getElementById('addNoteBtn').onclick = () => {
+        let title = document.getElementById('noteTitle').value.trim();
+        let content = document.getElementById('noteContent').value.trim();
+        if(!title || !content) return;
+        notes.push({title, content});
+        persistAll(); renderNotes();
+        document.getElementById('noteTitle').value = ''; 
+        document.getElementById('noteContent').value = '';
+    };
+
+    // ---------------------- رندرة وإدارة الروابط والملفات -------------------------
+    function renderFiles(filteredFiles = null) {
+        let currentList = filteredFiles || files;
+        document.getElementById('filesList').innerHTML = currentList.map((f) => {
+            let originalIdx = files.indexOf(f);
+            return `<div class="file-item">
+                        <div><i class="fas fa-file-pdf" style="color:var(--primary); margin-left:8px;"></i> <b>${f.name}</b></div>
+                        <div>
+                            <a href="${f.link}" target="_blank" class="btn-sm" style="text-decoration:none; padding: 0.3rem 0.8rem; background:#4f46e5;">فتح الرابط</a>
+                            <button onclick="deleteFile(${originalIdx})" class="btn-danger" style="padding:0.2rem 0.6rem; margin-right:5px;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+        }).join('');
+        if(currentList.length === 0) document.getElementById('filesList').innerHTML = "<p style='color:var(--text-light);'>لا توجد ملفات متوفرة.</p>";
+    }
+    window.deleteFile = (i) => { files.splice(i,1); persistAll(); renderFiles(); };
+    
+    document.getElementById('addFileBtn').onclick = () => {
+        let name = document.getElementById('fileName').value.trim();
+        let link = document.getElementById('fileLink').value.trim();
+        if(!name || !link) return;
+        files.push({name, link});
+        persistAll(); renderFiles();
+        document.getElementById('fileName').value = '';
+        document.getElementById('fileLink').value = '';
+    };
+
+    // ---------------------- رندرة وإدارة الأهداف -------------------------
+    function renderGoals() {
+        let goalsDiv = document.getElementById('goalsList');
+        goalsDiv.innerHTML = goals.map((g, i) => `
+            <div class="goal-item">
+                <div style="flex: 1; margin-left: 1rem;">
+                    <div style="font-weight:bold; margin-bottom:5px;">🎯 ${g.text} (${g.progress}%)</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${g.progress}%"></div></div>
+                </div>
+                <div style="display:flex; gap:5px;">
+                    <button onclick="incGoal(${i})" class="btn-success" style="padding: 0.3rem 0.6rem;">+10%</button>
+                    <button onclick="deleteGoal(${i})" class="btn-danger" style="padding: 0.3rem 0.6rem;">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    window.incGoal = (i) => { goals[i].progress = Math.min(100, goals[i].progress + 10); persistAll(); renderGoals(); };
+    window.deleteGoal = (i) => { goals.splice(i, 1); persistAll(); renderGoals(); };
+    
+    document.getElementById('addGoalBtn').onclick = () => {
+        let txt = document.getElementById('goalText').value.trim();
+        if(txt) {
+            goals.push({text: txt, progress: 0});
+            persistAll(); renderGoals();
+            document.getElementById('goalText').value = '';
+        }
+    };
+
+    // ---------------------- رندرة وجدولة الامتحانات والاختبارات -------------------------
+    function updateExamCountdowns() {
+        let examsDiv = document.getElementById('examsList');
+        examsDiv.innerHTML = exams.map((ex, i) => {
+            let examDate = new Date(ex.date);
+            let now = new Date();
+            let diff = Math.ceil((examDate - now) / (1000 * 60 * 60 * 24));
+            let countdownText = diff > 0 ? `متبقي ${diff} أيام حاسمة` : (diff === 0 ? '🔥 الامتحان اليوم!' : 'انتهى الامتحان');
+            return `<div class="exam-item" style="border-left: 5px solid var(--primary);">
+                        <div><i class="fas fa-file-signature"></i> <b>${ex.subject}</b> - <small>${examDate.toLocaleDateString('ar-SA')}</small><br><small style="color:var(--text-light)">المكان: ${ex.room}</small></div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span style="font-weight:bold; color: ${diff<=3 ? '#ef4444' : 'var(--text)'}">${countdownText}</span>
+                            <button onclick="deleteExam(${i})" class="btn-danger" style="padding:2px 8px; font-size:0.8rem;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+        }).join('');
+        refreshDashboard();
+    }
+
+    document.getElementById('addExamBtn').onclick = () => {
+        let subject = document.getElementById('examSubject').value.trim();
+        let time = document.getElementById('examTime').value;
+        let date = document.getElementById('examDate').value;
+        let room = document.getElementById('examRoom').value.trim() || "غير محدد";
+
+        if(!subject || !date) return alert("الرجاء تحديد المادة وتاريخ الامتحان!");
+
+        exams.push({ subject, date: `${date}T${time || '00:00'}`, room });
+        persistAll(); updateExamCountdowns();
+        document.getElementById('examSubject').value = '';
+        document.getElementById('examRoom').value = '';
+    };
+
+    window.deleteExam = (i) => {
+        exams.splice(i, 1);
+        persistAll(); updateExamCountdowns();
+    };
+
+    // ---------------------- محرك البحث الشامل والمباشر -------------------------
+    document.getElementById('globalSearch').addEventListener('input', (e) => {
+        let query = e.target.value.toLowerCase().trim();
+        renderTasks(tasks.filter(t => t.text.toLowerCase().includes(query)));
+        renderNotes(notes.filter(n => n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query)));
+        renderFiles(files.filter(f => f.name.toLowerCase().includes(query)));
+    });
+
+    // ---------------------- الكروت الاستذكارية (Flashcards) -------------------------
+    const flashcardInner = document.getElementById('flashcard');
+    const flashcardsData = [
+        {q: "س: ما هي بنية البيانات المناسبة للبحث السريع وحساب التعقيد الثابت؟", a: "ج: جداول الهاش (Hash Tables) بمتوسط تعقيد O(1)."},
+        {q: "س: ما هو الفرق الجوهري بين المفسر (Interpreter) والمترجم (Compiler)؟", a: "ج: المترجم يحول الكود بالكامل دفعة واحدة، بينما المفسر يترجم وينفذ سطرًا بسطر تلقائياً."}
+    ];
+    let currentCardIdx = 0;
+    function toggleCardFlip() { flashcardInner.classList.toggle('flipped'); }
+    document.getElementById('flipCardBtn').onclick = toggleCardFlip;
+    flashcardInner.onclick = toggleCardFlip;
+    document.getElementById('nextCardBtn').onclick = () => {
+        currentCardIdx = (currentCardIdx + 1) % flashcardsData.length;
+        flashcardInner.classList.remove('flipped');
+        setTimeout(() => {
+            document.getElementById('cardQuestion').innerText = flashcardsData[currentCardIdx].q;
+            document.getElementById('cardAnswer').innerText = flashcardsData[currentCardIdx].a;
+        }, 200);
+    };
+
+    // ---------------------- مؤقت بومودورو -------------------------
+    let pomodoroInterval, pomodoroSeconds = 25 * 60, pomodoroRunning = false;
+    function updatePomoDisplay() { 
+        let m = Math.floor(pomodoroSeconds / 60), s = pomodoroSeconds % 60; 
+        document.getElementById('pomodoroTimer').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; 
+    }
+    document.getElementById('pomoStart').onclick = () => { 
+        if(pomodoroRunning) return; 
+        pomodoroRunning = true; 
+        pomodoroInterval = setInterval(() => { 
+            if(pomodoroSeconds > 0) { pomodoroSeconds--; } else { 
+                clearInterval(pomodoroInterval); pomodoroRunning = false; 
+                alert('عمل رائع! انتهت الـ 25 دقيقة الخاصة بالتركيز. خذ قسطاً من الراحة الآن.'); 
+                studySessions++; persistAll(); 
+                document.getElementById('sessionsCount').innerText = studySessions; 
+                pomodoroSeconds = 25 * 60; updatePomoDisplay(); refreshDashboard();
+            } 
+            updatePomoDisplay(); 
+        }, 1000); 
+    };
+    document.getElementById('pomoPause').onclick = () => { clearInterval(pomodoroInterval); pomodoroRunning = false; };
+    document.getElementById('pomoReset').onclick = () => { clearInterval(pomodoroInterval); pomodoroRunning = false; pomodoroSeconds = 25 * 60; updatePomoDisplay(); };
+
+    // ---------------------- إعداد المخطط البياني (Chart.js) -------------------------
+    let ctx = document.getElementById('studyChart').getContext('2d');
+    new Chart(ctx, { 
+        type: 'line', 
+        data: { 
+            labels: ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'], 
+            datasets: [{ 
+                label: 'معدل ساعات الدراسة اليومي', 
+                data: [4, 5, 3.5, 6, 2, 1, 4.5], 
+                borderColor: '#5E4B43', 
+                backgroundColor: 'rgba(94, 75, 67, 0.1)',
+                tension: 0.3, fill: true
+            }] 
+        },
+        options: {
+            plugins: { legend: { labels: { color: '#a3a3a3', font: { family: 'Tajawal' } } } },
+            scales: {
+                y: { ticks: { color: '#a3a3a3' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                x: { ticks: { color: '#a3a3a3' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+            }
+        }
+    });
+
+    // ---------------------- إعدادات التحكم بالاسم والنظام -------------------------
+    if(localStorage.getItem('sf_username')) {
+        document.getElementById('userName').value = localStorage.getItem('sf_username');
+        document.getElementById('displayUserName').innerText = localStorage.getItem('sf_username');
+    }
+    document.getElementById('saveNameBtn').onclick = () => {
+        let nameVal = document.getElementById('userName').value.trim();
+        if(nameVal) { localStorage.setItem('sf_username', nameVal); document.getElementById('displayUserName').innerText = nameVal; }
+    };
+    document.getElementById('exportDataBtn').onclick = () => { 
+        alert("تم تصدير نسخة احتياطية إلى الـ Console بنجاح!"); 
+        console.log({tasks, notes, files, goals, exams, timetable, subjects, prayers, quranRecord}); 
+    };
+    document.getElementById('resetAllBtn').onclick = () => { if(confirm('هل تريد مسح شامل لكل البيانات؟')){ localStorage.clear(); location.reload(); } };
+
+    // ---------------------- وضع النهار / الليل -------------------------
+    const darkToggle = document.getElementById('darkModeToggle');
+    darkToggle.onclick = () => { 
+        document.body.classList.toggle('dark'); 
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light'); 
+        darkToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    };
+    if(localStorage.getItem('theme') === 'light') { document.body.classList.remove('dark'); darkToggle.innerHTML = '<i class="fas fa-moon"></i>'; }
+
+    function updateDateTime() { 
+        let d = new Date(); 
+        document.getElementById('datetime').innerHTML = d.toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' | ' + d.toLocaleTimeString('ar-EG'); 
+    }
+    setInterval(updateDateTime, 1000); updateDateTime();
+    document.getElementById('notifyBtn').onclick = () => { alert(`📢 تذكير الالتزام:\nحافظ على صلواتك في وقتها، وتابع تقدمك الأكاديمي باستمرار يا بطل.`); };
+
+    // ---------------------- بدء التشغيل -------------------------
+    function init() {
+        renderTasks(); renderNotes(); renderFiles(); renderSubjects(); renderTimetable(); updateExamCountdowns(); renderGoals(); updatePomoDisplay(); renderPrayers(); renderQuran();
+    }
+    init();
+</script>
+</body>
+</html>
